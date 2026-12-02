@@ -1,0 +1,165 @@
+<!doctype html>
+
+<html lang="hi">  
+<head>  
+<meta charset="utf-8">  
+<meta name="viewport" content="width=device-width,initial-scale=1">  
+<title>स्क्वायर नंबर क्विज़ 1 से 30</title>  
+<style>  
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,sans-serif;background:#f1f5f9;color:#172033;display:grid;place-items:center;min-height:100vh;padding:16px}  
+main{width:min(100%,480px);background:white;border-radius:22px;padding:22px;box-shadow:0 12px 35px #0f172a18}  
+h1{font-size:24px;margin:0 0 8px;text-align:center}.sub{text-align:center;color:#64748b;margin:0 0 20px}  
+.row{display:flex;justify-content:space-between;gap:12px;font-weight:700;margin-bottom:10px}.bar{height:9px;background:#e2e8f0;border-radius:99px;overflow:hidden;margin-bottom:25px}.fill{height:100%;width:0;background:#16a34a;transition:width .2s}  
+.question{background:#eff6ff;border-radius:16px;padding:28px 12px;text-align:center;font-size:32px;font-weight:800;margin-bottom:18px}  
+.answers{display:grid;grid-template-columns:1fr 1fr;gap:12px}  
+button{font:inherit;font-weight:700;border:0;border-radius:13px;padding:16px;cursor:pointer}  
+.answer{background:#e2e8f0;font-size:22px;color:#172033}.answer:disabled{cursor:default;opacity:1}  
+.correct{background:#dcfce7!important;color:#166534!important}.wrong{background:#fee2e2!important;color:#991b1b!important}  
+.feedback{min-height:52px;margin:16px 0 8px;text-align:center;font-weight:800;font-size:18px}  
+.next,.restart{width:100%;background:#2563eb;color:white;margin-top:8px;padding:14px}  
+.hidden{display:none}.result{text-align:center;padding:20px 0}.result strong{font-size:42px;display:block;margin:12px}  
+</style>  
+</head>  
+<body>  
+<main>  
+<h1>🧠 स्क्वायर नंबर क्विज़</h1>  
+<p class="sub">1 से 30 तक • सही जवाब पर 1 पॉइंट</p>  
+<div id="game">  
+<div class="row"><span id="count">सवाल 1 / 30</span><span id="score">स्कोर: 0</span></div>  
+<div class="bar"><div class="fill" id="fill"></div></div>  
+<div class="question" id="question">29² = ?</div>  
+<div class="answers" id="answers"></div>  
+<div class="feedback" id="feedback" aria-live="polite"></div>  
+<button class="next hidden" id="next">अगला सवाल →</button>  
+</div>  
+<div class="result hidden" id="result">  
+<h2>🏆 गेम पूरा!</h2><strong id="final"></strong><p id="message"></p>  
+<button class="restart" id="restart">फिर से खेलें</button>  
+</div>  
+</main>  
+<script>  
+const questions=[  
+[29,[821,841,861,881],1],[17,[279,289,299,269],1],[23,[519,529,539,549],1],  
+[12,[124,144,154,134],1],[30,[800,900,1000,600],1],[6,[36,42,32,46],0],  
+[25,[525,625,650,600],1],[14,[186,196,206,176],1],[8,[54,64,72,68],1],  
+[19,[351,361,371,381],1],[3,[6,12,9,3],2],[27,[729,719,739,749],0],  
+[10,[10,20,100,1000],2],[21,[421,441,461,481],1],[4,[12,14,16,18],2],  
+[16,[246,256,266,276],1],[9,[71,81,91,99],1],[22,[464,484,494,444],1],  
+[5,[15,20,25,30],2],[18,[314,324,334,344],1],[2,[2,8,6,4],3],  
+[26,[656,676,696,666],1],[7,[49,42,56,63],0],[15,[215,225,235,245],1],  
+[11,[111,121,131,141],1],[24,[566,576,586,596],1],[1,[0,1,2,10],1],  
+[20,[200,300,400,500],2],[13,[159,169,179,189],1],[28,[774,784,794,804],1]  
+];  
+let index=0,score=0,answered=false;  
+const $=id=>document.getElementById(id);  
+function render(){  
+ const [n,opts]=questions[index];answered=false;  
+ $('count').textContent=`सवाल ${index+1} / 30`;  
+ $('score').textContent=`स्कोर: ${score}`;  
+ $('fill').style.width=`${index/30*100}%`;  
+ $('question').textContent=`${n}² = ?`;  
+ $('feedback').textContent='अपना जवाब चुनें';  
+ $('next').classList.add('hidden');  
+ $('answers').innerHTML='';  
+ opts.forEach((v,j)=>{const b=document.createElement('button');b.className='answer';b.textContent=v;b.onclick=()=>choose(j);$('answers').appendChild(b)});  
+}  
+function choose(j){  
+ if(answered)return;answered=true;  
+ const [n,opts,a]=questions[index];  
+ [...$('answers').children].forEach((b,k)=>{b.disabled=true;if(k===a)b.classList.add('correct');if(k===j&&j!==a)b.classList.add('wrong')});  
+ if(j===a){score++;$('feedback').textContent='✓ RIGHT! बिल्कुल सही!';$('feedback').style.color='#15803d'}  
+ else{$('feedback').textContent=`✗ WRONG! सही जवाब ${opts[a]} है।`;$('feedback').style.color='#b91c1c'}  
+ $('score').textContent=`स्कोर: ${score}`;$('next').classList.remove('hidden');  
+ $('next').textContent=index===29?'रिजल्ट देखें':'अगला सवाल →';  
+}  
+$('next').onclick=()=>{  
+ if(index<29){index++;render()}else{$('game').classList.add('hidden');$('result').classList.remove('hidden');$('final').textContent=`${score} / 30`;$('message').textContent=`आपने ${score} सही जवाब दिए और ${30-score} गलत जवाब दिए।`;$('fill').style.width='100%'}  
+};  
+$('restart').onclick=()=>{index=0;score=0;$('result').classList.add('hidden');$('game').classList.remove('hidden');render()};  
+render();  
+</script>  
+</body>  
+</html>
+
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FUN STUDY GAME</title>
+<style>
+body{margin:0;background:#171747;color:white;font-family:Arial;text-align:center;padding:15px}
+.game{background:white;color:#222;max-width:430px;margin:30px auto;padding:20px;border-radius:20px}
+h1{color:#6545dc}
+button{width:100%;padding:15px;margin:7px 0;border:0;border-radius:12px;font-size:17px;background:#6545dc;color:white}
+.option{background:#e9e7ff;color:#222}
+#message{font-weight:bold}
+</style>
+</head>
+<body>
+<div class="game">
+<h1>🎮 FUN STUDY GAME</h1>
+<p>पढ़ो और खेलो!</p>
+<p id="score">स्कोर: 0</p>
+<h3 id="subject"></h3>
+<h2 id="question"></h2>
+<div id="options"></div>
+<h3 id="message"></h3>
+<button id="next" onclick="next()" hidden>अगला सवाल ➜</button>
+</div>
+<script>
+const data=[
+["GK","भारत की राजधानी क्या है?",["दिल्ली","मुंबई","पटना","जयपुर"],0],
+["Maths","5 × 5 कितना है?",["10","20","25","30"],2],
+["English","Apple का हिंदी अर्थ?",["केला","सेब","आम","अंगूर"],1],
+["Science","पानी का सूत्र क्या है?",["CO2","H2O","O2","NaCl"],1],
+["GK","भारत का राष्ट्रीय पशु?",["शेर","हाथी","बाघ","घोड़ा"],2],
+["Maths","100 में से 25 घटाओ।",["65","70","75","80"],2],
+["Hindi","सूर्य का समानार्थी शब्द?",["चंद्र","रवि","बादल","पवन"],1],
+["English","Cat का अर्थ क्या है?",["कुत्ता","बिल्ली","गाय","घोड़ा"],1],
+["GK","भारत का राष्ट्रीय पक्षी?",["मोर","तोता","कबूतर","हंस"],0],
+["Science","पौधे अपना भोजन कहाँ बनाते हैं?",["जड़","तना","पत्तियों में","फूल में"],2]
+];
+let i=0,score=0,answered=false;
+function load(){
+if(i>=data.length){
+document.querySelector(".game").innerHTML=
+"<h1>🎉 गेम पूरा हुआ!</h1><h2>आपका स्कोर: "+score+"/"+data.length+"</h2><button onclick='location.reload()'>फिर खेलें</button>";
+return;
+}
+answered=false;
+let d=data[i];
+document.getElementById("subject").innerText=d[0];
+document.getElementById("question").innerText=(i+1)+". "+d[1];
+document.getElementById("score").innerText="स्कोर: "+score;
+document.getElementById("message").innerText="";
+document.getElementById("next").hidden=true;
+let box=document.getElementById("options");
+box.innerHTML="";
+d[2].forEach((v,n)=>{
+let b=document.createElement("button");
+b.className="option";
+b.innerText=v;
+b.onclick=()=>check(n);
+box.appendChild(b);
+});
+}
+function check(n){
+if(answered)return;
+answered=true;
+let d=data[i];
+if(n===d[3]){
+score++;
+document.getElementById("message").innerText="✅ सही जवाब!";
+}else{
+document.getElementById("message").innerText="❌ गलत! सही जवाब: "+d[2][d[3]];
+}
+document.getElementById("score").innerText="स्कोर: "+score;
+document.getElementById("next").hidden=false;
+}
+function next(){i++;load();}
+load();
+</script>
+</body>
+</html>
+
